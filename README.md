@@ -41,3 +41,11 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Photo credits
+
+Gallery photos are from [Pexels](https://www.pexels.com) (free to use):
+[4969835](https://www.pexels.com/photo/modern-hairdressing-salon-interior-with-comfy-chairs-and-big-mirrors-4969835/),
+[3993453](https://www.pexels.com/photo/woman-having-a-haircut-3993453/),
+[4677845](https://www.pexels.com/photo/a-person-getting-a-nail-polish-4677845/),
+[7750098](https://www.pexels.com/photo/photo-of-the-interior-of-a-salon-7750098/).

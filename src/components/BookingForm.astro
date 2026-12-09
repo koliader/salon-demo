@@ -1,0 +1,76 @@
+---
+import { services } from '../data/services';
+import { phone } from '../data/content';
+
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
+---
+
+<section id="book" class="band-ink">
+  <div class="wrap section grid">
+    <div class="intro">
+      <h2>Запиши час</h2>
+      <p>Остави име и телефон. Ще ти се обадим, за да потвърдим часа.</p>
+    </div>
+    <form id="booking" data-endpoint={endpoint} data-phone={phone.href} data-phone-display={phone.display}>
+      <label>Име <input name="name" required autocomplete="name" /></label>
+      <label>Телефон <input name="phone" type="tel" required autocomplete="tel" /></label>
+      <label>Услуга
+        <select name="service" required>
+          {services.map((s) => <option>{s.name}</option>)}
+        </select>
+      </label>
+      <label>Удобен ден <input name="date" type="date" required /></label>
+      <label>Коментар <textarea name="comment" rows="3"></textarea></label>
+      <button class="btn" type="submit">Изпрати заявка</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 2rem; }
+  .intro p { color: rgba(255, 255, 255, 0.75); max-width: 30ch; margin: 1rem 0 0; }
+  form { display: grid; gap: 1rem; background: var(--paper); color: var(--ink); border-radius: var(--r); padding: clamp(1.25rem, 4vw, 2rem); }
+  label { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.95rem; }
+  input, select, textarea { font: inherit; font-weight: 400; min-height: 48px; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-field); background: #fff; color: var(--ink); }
+  textarea { min-height: 0; }
+  .status { min-height: 1.5em; margin: 0; color: var(--muted); }
+  .status a { color: var(--ink); font-weight: 600; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
+</style>
+
+
+<script>
+  const form = document.getElementById('booking') as HTMLFormElement;
+  const status = form.querySelector('.status') as HTMLElement;
+  const dateInput = form.elements.namedItem('date') as HTMLInputElement;
+  dateInput.min = new Date().toISOString().slice(0, 10);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button') as HTMLButtonElement;
+    const data = Object.fromEntries(new FormData(form));
+    const endpoint = form.dataset.endpoint;
+    button.disabled = true;
+    status.textContent = 'Изпращаме…';
+    try {
+      if (endpoint) {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+      }
+      form.reset();
+      status.textContent = 'Благодарим! Ще ти пишем, за да потвърдим часа.';
+    } catch {
+      const call = document.createElement('a');
+      call.href = `tel:${form.dataset.phone}`;
+      call.textContent = form.dataset.phoneDisplay ?? '';
+      status.replaceChildren('Нещо се обърка. Опитай пак или ни звънни: ', call);
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

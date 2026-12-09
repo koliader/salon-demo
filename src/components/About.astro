@@ -1,0 +1,22 @@
+<section id="about">
+  <div class="wrap section grid">
+    <div class="photos">
+      <figure class="gloss a"><img src="/gallery/4.jpg" alt="Интериор на салона" loading="lazy" width="800" height="600" /></figure>
+      <figure class="gloss b"><img src="/gallery/1.jpg" alt="Работно място във фризьорски салон" loading="lazy" width="800" height="600" /></figure>
+    </div>
+    <div class="text">
+      <h2>Коса и нокти на едно място</h2>
+      <p>В Студио Лале всичко се случва в един час: подстригване, цвят и маникюр. Работим с проверени продукти, обясняваме какво правим и казваме цената предварително.</p>
+      <a class="btn" href="#book">Запиши час</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 2.5rem; align-items: center; }
+  .photos { position: relative; padding-bottom: 14%; }
+  .a { width: 82%; aspect-ratio: 4 / 3; }
+  .b { position: absolute; right: 0; bottom: 0; width: 48%; aspect-ratio: 1; border: 6px solid var(--paper); }
+  p { margin: 1.25rem 0 2rem; color: var(--muted); max-width: 44ch; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+</style>

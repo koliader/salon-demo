@@ -1,0 +1,37 @@
+---
+import { serviceGroups } from '../data/services';
+---
+
+<section id="services" class="band-alt">
+  <div class="wrap section">
+    <h2>Услуги и цени</h2>
+    <div class="cards">
+      {serviceGroups.map((g) => (
+        <article>
+          <figure class="gloss inner"><img src={g.photo} alt={g.alt} loading="lazy" width="800" height="600" /></figure>
+          <h3>{g.title}</h3>
+          <ul>
+            {g.items.map((s) => (
+              <li>
+                <span>{s.name} <small>{s.time}</small></span>
+                <b>{s.price}</b>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cards { display: grid; gap: 1.25rem; }
+  article { background: var(--paper); border-radius: var(--r); padding: 0.5rem 0.5rem 1.25rem; }
+  figure { aspect-ratio: 16 / 9; }
+  h3 { margin: 1.25rem 1rem 0.5rem; }
+  ul { list-style: none; margin: 0; padding: 0 1rem; }
+  li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+  small { color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
+  b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (min-width: 760px) { .cards { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -1,12 +1,17 @@
 ---
-const services = [
-  { name: 'Дамско подстригване', time: '45 мин', price: '35 лв.' },
-  { name: 'Мъжко подстригване', time: '30 мин', price: '20 лв.' },
-  { name: 'Боядисване', time: '90 мин', price: 'от 60 лв.' },
-  { name: 'Маникюр с гел лак', time: '60 мин', price: '40 лв.' },
-  { name: 'Сешоар и прическа', time: '30 мин', price: '25 лв.' },
-];
-const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/lora';
+import '../styles/global.css';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import WhyUs from '../components/WhyUs.astro';
+import About from '../components/About.astro';
+import Faq from '../components/Faq.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import BookingForm from '../components/BookingForm.astro';
+import Contact from '../components/Contact.astro';
+import StickyBook from '../components/StickyBook.astro';
 ---
 
 <html lang="bg">
@@ -19,130 +24,18 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
   </head>
   <body>
     <div class="demo-bar">Демо проект: салонът е измислен, формата е истинска.</div>
-
-    <header class="hero">
-      <nav>
-        <span class="logo">Студио Лале</span>
-        <a class="btn small" href="#book">Запиши час</a>
-      </nav>
-      <div class="hero-text">
-        <h1>Подстригване и маникюр в центъра на Бургас</h1>
-        <p>Запиши се онлайн за минута. Потвърждаваме часа ти в рамките на работния ден.</p>
-        <a class="btn" href="#book">Избери час</a>
-      </div>
-    </header>
-
+    <Hero />
     <main>
-      <section id="services">
-        <h2>Услуги и цени</h2>
-        <ul class="services">
-          {services.map((s) => (
-            <li>
-              <span class="s-name">{s.name}</span>
-              <span class="s-time">{s.time}</span>
-              <span class="s-price">{s.price}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="book">
-        <h2>Запиши час</h2>
-        <form id="booking" data-endpoint={endpoint}>
-          <label>Име <input name="name" required autocomplete="name" /></label>
-          <label>Телефон <input name="phone" type="tel" required autocomplete="tel" /></label>
-          <label>Услуга
-            <select name="service" required>
-              {services.map((s) => <option>{s.name}</option>)}
-            </select>
-          </label>
-          <label>Удобен ден <input name="date" type="date" required /></label>
-          <label>Коментар <textarea name="comment" rows="3"></textarea></label>
-          <button class="btn" type="submit">Изпрати заявка</button>
-          <p class="status" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-
-      <section id="contact">
-        <h2>Къде сме</h2>
-        <p>ул. „Александровска“ 1, Бургас (измислен адрес)<br />Пон–Съб, 9:00–19:00</p>
-      </section>
+      <WhyUs />
+      <About />
+      <Services />
+      <Gallery />
+      <Reviews />
+      <Faq />
+      <BookingForm />
+      <Contact />
     </main>
-
+    <StickyBook />
     <footer>© 2026 Студио Лале · демо концепция</footer>
-
-    <script>
-      const form = document.getElementById('booking') as HTMLFormElement;
-      const status = form.querySelector('.status') as HTMLElement;
-      const dateInput = form.elements.namedItem('date') as HTMLInputElement;
-      dateInput.min = new Date().toISOString().slice(0, 10);
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const button = form.querySelector('button') as HTMLButtonElement;
-        const data = Object.fromEntries(new FormData(form));
-        const endpoint = form.dataset.endpoint;
-        button.disabled = true;
-        status.textContent = 'Изпращаме…';
-        try {
-          if (endpoint) {
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(data),
-            });
-            if (!res.ok) throw new Error(String(res.status));
-          }
-          form.reset();
-          status.textContent = 'Благодарим! Ще ти пишем, за да потвърдим часа.';
-        } catch {
-          status.textContent = 'Нещо се обърка. Опитай пак или ни звънни.';
-        } finally {
-          button.disabled = false;
-        }
-      });
-    </script>
-
-    <style is:global>
-      :root {
-        --ink: #2b2320;
-        --muted: #6f6460;
-        --bg: #fbf7f4;
-        --accent: #b5476b;
-        --line: #eadfd9;
-        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-        color: var(--ink);
-        background: var(--bg);
-      }
-      * { box-sizing: border-box; }
-      body { margin: 0; line-height: 1.5; }
-      .demo-bar { background: var(--ink); color: #fff; text-align: center; font-size: 0.85rem; padding: 0.4rem 1rem; }
-      .hero { padding: 1.25rem 1.25rem 4rem; background: linear-gradient(160deg, #f3e3e8, var(--bg)); }
-      nav { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; }
-      .logo { font-weight: 700; font-size: 1.2rem; }
-      .hero-text { max-width: 960px; margin: 3rem auto 0; }
-      h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; max-width: 16ch; margin: 0 0 1rem; }
-      .hero-text p { color: var(--muted); max-width: 40ch; margin: 0 0 1.5rem; }
-      .btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 0.8rem 1.6rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-      .btn.small { padding: 0.5rem 1rem; font-size: 0.9rem; }
-      .btn:disabled { opacity: 0.6; cursor: wait; }
-      .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #e7a4bb; outline-offset: 2px; }
-      main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
-      section { padding: 3rem 0; border-bottom: 1px solid var(--line); }
-      h2 { margin: 0 0 1.25rem; }
-      .services { list-style: none; padding: 0; margin: 0; }
-      .services li { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px dashed var(--line); }
-      .s-time { color: var(--muted); }
-      .s-price { font-weight: 600; min-width: 6ch; text-align: right; }
-      form { display: grid; gap: 1rem; max-width: 480px; }
-      label { display: grid; gap: 0.3rem; font-weight: 500; }
-      input, select, textarea { font: inherit; padding: 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-      .status { min-height: 1.5em; margin: 0; color: var(--muted); }
-      footer { text-align: center; color: var(--muted); padding: 2rem 1rem; font-size: 0.9rem; }
-      @media (max-width: 520px) {
-        .services li { grid-template-columns: 1fr auto; }
-        .s-time { grid-column: 1; grid-row: 2; font-size: 0.9rem; margin-top: -0.6rem; }
-      }
-    </style>
   </body>
 </html>

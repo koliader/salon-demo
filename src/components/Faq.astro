@@ -1,0 +1,28 @@
+---
+import { faq } from '../data/content';
+---
+
+<section id="faq">
+  <div class="wrap section">
+    <h2>Често задавани въпроси</h2>
+    <div class="list">
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .list { max-width: 52rem; }
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 56px; padding-block: 0.5rem; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.5rem; line-height: 1; transition: transform 150ms ease-out; }
+  details[open] summary::after { transform: rotate(45deg); }
+  p { margin: 0 0 1.25rem; color: var(--muted); max-width: 52ch; }
+</style>

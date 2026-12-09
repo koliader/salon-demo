@@ -1,0 +1,110 @@
+<header class="hero">
+  <nav class="wrap">
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M6.500 4.500l2.700 2.800L12 3.500l2.800 3.800 2.700-2.800c.7 6-1.200 10.500-5.500 10.500s-6.200-4.500-5.500-10.500z" /></svg>
+      Лале
+    </a>
+    <ul class="links">
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#about">Салонът</a></li>
+      <li><a href="#reviews">Отзиви</a></li>
+      <li><a href="#faq">Въпроси</a></li>
+      <li><a href="#contact">Контакти</a></li>
+    </ul>
+    <a class="btn small" href="#book">Запиши час</a>
+  </nav>
+
+  <div class="wrap grid" id="top">
+    <div class="copy">
+      <h1>Подстригване и маникюр в центъра на Бургас</h1>
+      <p class="lead">Запиши се онлайн за минута. Потвърждаваме часа ти в рамките на работния ден.</p>
+      <div class="actions">
+        <a class="btn" href="#book">Запиши час</a>
+        <a class="link" href="#services">Виж цените</a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <figure class="gloss frame">
+        <img src="/gallery/3.jpg" alt="Майстор нанася лак на ноктите на клиентка" width="800" height="600" fetchpriority="high" />
+      </figure>
+      <div class="polish">
+        <span class="tile gloss inner" aria-hidden="true"></span>
+        <div class="body">
+          <span class="label">Избери лак за сайта и за записа</span>
+          <strong class="name">Ултрамарин</strong>
+          <div class="swatches" role="radiogroup" aria-label="Цвят лак">
+            <button type="button" role="radio" aria-checked="true" aria-label="Ултрамарин" data-c="#2b35e6" style="--c:#2b35e6"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Тюлпан" data-c="#d02a5c" style="--c:#d02a5c"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Слива" data-c="#5b1a45" style="--c:#5b1a45"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Мента" data-c="#0b7a68" style="--c:#0b7a68"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Мандарина" data-c="#c24e0c" style="--c:#c24e0c"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Бордо" data-c="#8f1d36" style="--c:#8f1d36"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero { padding-bottom: var(--section); }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-family: var(--font-display); font-weight: 600; font-size: var(--step-2); color: var(--ink); text-decoration: none; }
+  .logo svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--accent); fill: #fff; transition: background-color 300ms; }
+  .links { display: none; list-style: none; margin: 0; padding: 0; gap: 0.25rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; color: var(--ink); text-decoration: none; font-size: 0.95rem; font-weight: 500; border-radius: 999px; transition: background-color 150ms ease-out; }
+  .links a:hover { background: var(--paper-2); }
+  .grid { display: grid; gap: 2.5rem; margin-top: clamp(1rem, 3vw, 2.5rem); align-items: center; }
+  h1 { max-width: 14ch; }
+  .lead { margin: 1.5rem 0 2rem; font-size: var(--step-1); color: var(--muted); max-width: 38ch; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+
+  .stage { position: relative; }
+  .frame { aspect-ratio: 4 / 5; }
+
+  .polish { position: absolute; inset-inline: 1rem; bottom: 1rem; display: flex; gap: 1rem; padding: 0.75rem; background: var(--paper); border-radius: var(--r-inner); box-shadow: 0 12px 32px -16px rgba(20, 22, 43, 0.5); }
+  .tile { flex: none; width: 72px; height: 72px; align-self: start; background: var(--accent); transition: background-color 300ms; }
+  .tile.gloss { box-shadow: inset -6px -8px 0 rgba(0, 0, 0, 0.14); }
+  .body { display: grid; align-content: start; min-width: 0; }
+  .label { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+  .name { font-size: var(--step-1); font-weight: 700; line-height: 1.3; }
+  .swatches { display: flex; flex-wrap: wrap; margin-left: -0.5rem; }
+  .swatches button { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .swatches button::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--c); box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.18), inset 3px 3px 0 rgba(255, 255, 255, 0.3); transition: transform 150ms ease-out; }
+  .swatches button:active::before { transform: scale(0.96); }
+  .swatches button[aria-checked='true']::before { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* one orchestrated entrance */
+  .copy > *, .stage { animation: rise 600ms cubic-bezier(0.2, 0, 0, 1) both; }
+  .copy > :nth-child(2) { animation-delay: 100ms; }
+  .copy > :nth-child(3) { animation-delay: 200ms; }
+  .stage { animation-delay: 150ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (min-width: 760px) {
+    .links { display: flex; }
+    .grid { grid-template-columns: 1.1fr 0.9fr; gap: 3rem; }
+    .polish { inset-inline: auto; left: -3rem; bottom: 2rem; width: min(24rem, calc(100% + 1rem)); }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const swatches = document.querySelectorAll<HTMLButtonElement>('.swatches button');
+  const label = document.querySelector<HTMLElement>('.polish .name')!;
+  const comment = document.querySelector<HTMLTextAreaElement>('#booking textarea[name="comment"]');
+  let autoText = '';
+  swatches.forEach((b) =>
+    b.addEventListener('click', () => {
+      const name = b.getAttribute('aria-label')!;
+      root.style.setProperty('--accent', b.dataset.c!);
+      swatches.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      label.textContent = name;
+      if (comment && (comment.value === '' || comment.value === autoText)) {
+        autoText = `Цвят лак: ${name}`;
+        comment.value = autoText;
+      }
+    }),
+  );
+</script>

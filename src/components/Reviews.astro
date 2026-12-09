@@ -1,0 +1,25 @@
+---
+import { reviews } from '../data/content';
+---
+
+<section id="reviews" class="band-alt">
+  <div class="wrap section">
+    <h2>Отзиви</h2>
+    <ul>
+      {reviews.map((r) => (
+        <li>
+          <blockquote>„{r.text}“</blockquote>
+          <p>{r.name}</p>
+        </li>
+      ))}
+    </ul>
+    <a class="btn" href="#book">Запиши час</a>
+  </div>
+</section>
+
+<style>
+  ul { list-style: none; padding: 0; margin: 0 0 var(--head-gap); display: grid; gap: 2rem; }
+  blockquote { margin: 0 0 0.9rem; font-family: var(--font-display); font-weight: 500; font-size: var(--step-2); line-height: 1.3; }
+  p { margin: 0; font-weight: 700; font-size: 0.95rem; }
+  @media (min-width: 760px) { ul { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+</style>

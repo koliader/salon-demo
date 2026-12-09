@@ -1,0 +1,35 @@
+---
+import { phone } from '../data/content';
+---
+
+<section id="contact">
+  <div class="wrap section">
+    <h2>Къде сме</h2>
+    <div class="grid">
+      <div>
+        <h3>ул. „Александровска“ 1, Бургас</h3>
+        <p class="muted">Пон–Съб, 9:00–19:00</p>
+        <p class="actions">
+          <a class="btn" href={`tel:${phone.href}`}>Обади се</a>
+          <a class="link" href={`viber://chat?number=%2B${phone.href.slice(1)}`}>Пиши във Viber</a>
+        </p>
+        <p class="muted note">{phone.display} · демо номер, адресът е измислен</p>
+      </div>
+      <iframe
+        title="Карта: център на Бургас"
+        loading="lazy"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=27.4620%2C42.4880%2C27.4820%2C42.4990&layer=mapnik"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 2rem; }
+  h3 { margin-bottom: 0.5rem; }
+  p { margin: 0 0 1.25rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+  .note { font-size: 0.85rem; }
+  iframe { width: 100%; height: 320px; border: 0; border-radius: var(--r); background: var(--paper-2); }
+  @media (min-width: 760px) { .grid { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
+</style>
