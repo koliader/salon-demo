@@ -1,3 +1,4 @@
+import { asset } from './url';
 export const phone = { display: '+359 88 000 0000', href: '+359880000000' };
 
 export const reasons = [
@@ -13,10 +14,10 @@ export const reviews = [
 ];
 
 export const gallery = [
-  { src: '/gallery/1.jpg', alt: 'Работно място във фризьорски салон' },
-  { src: '/gallery/2.jpg', alt: 'Подстригване в салона' },
-  { src: '/gallery/3.jpg', alt: 'Маникюр с гел лак' },
-  { src: '/gallery/4.jpg', alt: 'Интериор на салона' },
+  { src: asset('/gallery/1.jpg'), alt: 'Работно място във фризьорски салон' },
+  { src: asset('/gallery/2.jpg'), alt: 'Подстригване в салона' },
+  { src: asset('/gallery/3.jpg'), alt: 'Маникюр с гел лак' },
+  { src: asset('/gallery/4.jpg'), alt: 'Интериор на салона' },
 ];
 
 export const faq = [

@@ -1,8 +1,11 @@
+---
+import { asset } from '../data/url';
+---
 <section id="about">
   <div class="wrap section grid">
     <div class="photos">
-      <figure class="gloss a"><img src="/gallery/4.jpg" alt="Интериор на салона" loading="lazy" width="800" height="600" /></figure>
-      <figure class="gloss b"><img src="/gallery/1.jpg" alt="Работно място във фризьорски салон" loading="lazy" width="800" height="600" /></figure>
+      <figure class="gloss a"><img src={asset('/gallery/4.jpg')} alt="Интериор на салона" loading="lazy" width="800" height="600" /></figure>
+      <figure class="gloss b"><img src={asset('/gallery/1.jpg')} alt="Работно място във фризьорски салон" loading="lazy" width="800" height="600" /></figure>
     </div>
     <div class="text">
       <h2>Коса и нокти на едно място</h2>

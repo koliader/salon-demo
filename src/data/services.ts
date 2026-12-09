@@ -1,7 +1,9 @@
+import { asset } from './url';
+
 export const serviceGroups = [
   {
     title: 'Коса',
-    photo: '/gallery/2.jpg',
+    photo: asset('/gallery/2.jpg'),
     alt: 'Подстригване в салона',
     items: [
       { name: 'Дамско подстригване', time: '45 мин', price: '18 €' },
@@ -12,7 +14,7 @@ export const serviceGroups = [
   },
   {
     title: 'Нокти',
-    photo: '/gallery/3.jpg',
+    photo: asset('/gallery/3.jpg'),
     alt: 'Маникюр с гел лак',
     items: [
       { name: 'Класически маникюр', time: '45 мин', price: '15 €' },

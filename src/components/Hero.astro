@@ -1,3 +1,6 @@
+---
+import { asset } from '../data/url';
+---
 <header class="hero">
   <nav class="wrap">
     <a class="logo" href="#top">
@@ -26,7 +29,7 @@
 
     <div class="stage">
       <figure class="gloss frame">
-        <img src="/gallery/3.jpg" alt="Майстор нанася лак на ноктите на клиентка" width="800" height="600" fetchpriority="high" />
+        <img src={asset('/gallery/3.jpg')} alt="Майстор нанася лак на ноктите на клиентка" width="800" height="600" fetchpriority="high" />
       </figure>
       <div class="polish">
         <span class="tile gloss inner" aria-hidden="true"></span>
