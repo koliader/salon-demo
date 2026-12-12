@@ -1,10 +1,10 @@
 # Студио Лале — landing page with online booking
 
-A demo site for a fictional hair and nail salon in Burgas, Bulgaria. One page: services and prices, photos, reviews, FAQ, map, and a booking form that sends the request to a backend of your choice.
+A demo site for a fictional hair and nail salon in Burgas, Bulgaria. One page: services and prices, photos, reviews, FAQ, map, and a booking form connected to [booking-api](https://github.com/koliader/booking-api).
 
 ![Hero section](docs/screenshot.png)
 
-The salon, address and phone number are made up. The form is real.
+The salon, address and phone number are made up. With an API configured the form makes real bookings.
 
 ## Stack
 
@@ -24,23 +24,26 @@ npm run preview    # serve the build locally
 
 ## How the booking form works
 
-The form in `src/components/BookingForm.astro` sends a `POST` with a JSON body to the URL in `PUBLIC_LEAD_ENDPOINT`:
+`src/components/BookingForm.astro` talks to booking-api at `PUBLIC_API_URL`:
 
-```json
-{ "name": "Мария", "phone": "+359 88 123 4567", "service": "Маникюр с гел лак", "date": "2026-12-12", "comment": "Цвят лак: Тюлпан" }
-```
+| Request | Used for |
+| :-- | :-- |
+| `GET /services`, `GET /masters` | The service and master lists |
+| `GET /slots?service_id&master_id&date` | Free start times for the chosen day |
+| `POST /bookings` | `{ "service_id", "master_id", "starts_at", "name", "phone", "comment" }` |
 
-- Any 2xx response shows the success message; anything else shows an error with a link to call the salon.
-- With no endpoint set (the default) the form only shows the success message and sends nothing. Fine for a demo, not for production.
-- The `comment` field is prefilled when a visitor picks a polish colour in the hero.
+- `starts_at` is sent exactly as `/slots` returned it. Times and the earliest selectable day follow `Europe/Sofia`.
+- A taken slot (409) reloads the list and keeps what was typed; the rate limit (429) asks to try later; if the API is unreachable the form shows the phone number.
+- With `PUBLIC_API_URL` empty (the default) the form is disabled, says it is a demo and sends nothing.
+- The price list in the Services section is static (`src/data/services.ts`); the form's options come from the API.
 
-Copy `.env.example` to `.env` and set the endpoint:
+Copy `.env.example` to `.env` and set the address, without a trailing slash:
 
 ```sh
 cp .env.example .env
 ```
 
-`PUBLIC_` variables are compiled into the page, so never put a secret in this one. The endpoint must allow cross-origin `POST` requests (CORS) from the site's domain.
+`PUBLIC_` variables are compiled into the page, so never put a secret in this one. The API must list the site's origin in `CORS_ORIGINS`.
 
 ## Where to change things
 
@@ -57,7 +60,7 @@ Images are referenced through `asset()` in `src/data/url.ts`, so the site works 
 
 Every push to `main` builds and publishes the site to GitHub Pages (`.github/workflows/deploy.yml`). Pages serves it under `/salon-demo/`, which is why the workflow sets `ASTRO_BASE=/salon-demo`.
 
-To set the form endpoint for the published site, add a repository variable named `PUBLIC_LEAD_ENDPOINT` under Settings → Secrets and variables → Actions → Variables.
+To connect the published site to the API, add a repository variable named `PUBLIC_API_URL` (an `https://` address) under Settings → Secrets and variables → Actions → Variables.
 
 On Cloudflare Pages or Netlify, deploy from the repository with build command `npm run build` and output directory `dist`, and leave `ASTRO_BASE` unset.
 
