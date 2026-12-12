@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ASTRO_BASE: /salon-demo
-      PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3

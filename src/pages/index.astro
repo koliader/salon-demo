@@ -13,6 +13,8 @@ import Reviews from '../components/Reviews.astro';
 import BookingForm from '../components/BookingForm.astro';
 import Contact from '../components/Contact.astro';
 import StickyBook from '../components/StickyBook.astro';
+
+const formIsLive = Boolean(import.meta.env.PUBLIC_API_URL);
 ---
 
 <html lang="bg">
@@ -24,7 +26,7 @@ import StickyBook from '../components/StickyBook.astro';
     <meta name="description" content="Демо сайт на салон за красота с онлайн записване." />
   </head>
   <body>
-    <div class="demo-bar">Демо проект: салонът е измислен, формата е истинска.</div>
+    <div class="demo-bar">Демо проект: салонът е измислен{formIsLive ? ', формата е истинска' : ''}.</div>
     <Hero />
     <main>
       <WhyUs />
