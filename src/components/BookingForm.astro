@@ -1,8 +1,7 @@
 ---
-import { services } from '../data/services';
 import { phone } from '../data/content';
 
-const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
 ---
 
 <section id="book" class="band-ink">
@@ -11,18 +10,22 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
       <h2>Запиши час</h2>
       <p>Остави име и телефон. Ще ти се обадим, за да потвърдим часа.</p>
     </div>
-    <form id="booking" data-endpoint={endpoint} data-phone={phone.href} data-phone-display={phone.display}>
-      <label>Име <input name="name" required autocomplete="name" /></label>
-      <label>Телефон <input name="phone" type="tel" required autocomplete="tel" /></label>
-      <label>Услуга
-        <select name="service" required>
-          {services.map((s) => <option>{s.name}</option>)}
-        </select>
-      </label>
-      <label>Удобен ден <input name="date" type="date" required /></label>
-      <label>Коментар <textarea name="comment" rows="3"></textarea></label>
-      <button class="btn" type="submit">Изпрати заявка</button>
-      <p class="status" role="status" aria-live="polite"></p>
+    <form id="booking" data-api={apiUrl} data-phone={phone.href} data-phone-display={phone.display}>
+      {!apiUrl && <p class="demo">Това е демо: записването не е свързано и заявката не се изпраща.</p>}
+      <fieldset disabled={!apiUrl}>
+        <label>Име <input name="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
+        <label>Телефон
+          <input name="phone" type="tel" required maxlength="20" pattern="\+?(?:[ \(\)\-]*[0-9]){6,}[ \(\)\-]*" title="Поне 6 цифри, например +359 88 812 3456" autocomplete="tel" />
+        </label>
+        <label>Услуга <select name="service_id" required><option value="">Избери услуга</option></select></label>
+        <label>Майстор <select name="master_id" required><option value="">Избери майстор</option></select></label>
+        <label>Удобен ден <input name="date" type="date" required /></label>
+        <label>Час <select name="starts_at" required aria-describedby="slot-hint"><option value="">Избери час</option></select></label>
+        <p class="status" id="slot-hint" role="status" aria-live="polite"></p>
+        <label>Коментар <textarea name="comment" rows="3" maxlength="500"></textarea></label>
+        <button class="btn" type="submit" disabled>Запази час</button>
+      </fieldset>
+      <p class="status" id="form-status" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -31,9 +34,13 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
   .grid { display: grid; gap: 2rem; }
   .intro p { color: rgba(255, 255, 255, 0.75); max-width: 30ch; margin: 1rem 0 0; }
   form { display: grid; gap: 1rem; background: var(--paper); color: var(--ink); border-radius: var(--r); padding: clamp(1.25rem, 4vw, 2rem); }
+  fieldset { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  fieldset:disabled .btn { cursor: not-allowed; }
+  .demo { margin: 0; padding: 0.8rem 1rem; border-radius: var(--r-field); background: var(--paper-2); font-weight: 600; }
   label { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.95rem; }
-  input, select, textarea { font: inherit; font-weight: 400; min-height: 48px; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-field); background: #fff; color: var(--ink); }
+  input, select, textarea { width: 100%; min-width: 0; font: inherit; font-weight: 400; min-height: 48px; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-field); background: #fff; color: var(--ink); }
   textarea { min-height: 0; }
+  .status:empty { min-height: 0; }
   .status { min-height: 1.5em; margin: 0; color: var(--muted); }
   .status a { color: var(--ink); font-weight: 600; }
   @media (min-width: 860px) { .grid { grid-template-columns: 0.8fr 1.2fr; align-items: start; } }
@@ -41,36 +48,148 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '';
 
 
 <script>
-  const form = document.getElementById('booking') as HTMLFormElement;
-  const status = form.querySelector('.status') as HTMLElement;
-  const dateInput = form.elements.namedItem('date') as HTMLInputElement;
-  dateInput.min = new Date().toISOString().slice(0, 10);
+  type Service = { id: string; name: string };
+  type Master = { id: string; name: string; service_ids: string[] };
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const button = form.querySelector('button') as HTMLButtonElement;
-    const data = Object.fromEntries(new FormData(form));
-    const endpoint = form.dataset.endpoint;
+  class HttpError extends Error {
+    constructor(readonly status: number, readonly retryAfter: string | null) {
+      super(`HTTP ${status}`);
+    }
+  }
+
+  const TIME_ZONE = 'Europe/Sofia';
+  const time = new Intl.DateTimeFormat('bg-BG', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+  const day = new Intl.DateTimeFormat('bg-BG', { timeZone: TIME_ZONE, day: 'numeric', month: 'long' });
+
+  const form = document.getElementById('booking') as HTMLFormElement;
+  const api = form.dataset.api;
+  const field = <T extends Element = HTMLSelectElement>(name: string) => form.elements.namedItem(name) as unknown as T;
+  const serviceSelect = field('service_id');
+  const masterSelect = field('master_id');
+  const slotSelect = field('starts_at');
+  const dateInput = field<HTMLInputElement>('date');
+  const button = form.querySelector('button') as HTMLButtonElement;
+  const slotHint = form.querySelector('#slot-hint') as HTMLElement;
+  const status = form.querySelector('#form-status') as HTMLElement;
+
+  let masters: Master[] = [];
+  let slotRequest: AbortController | undefined;
+
+  async function request(path: string, init: RequestInit = {}, signal?: AbortSignal) {
+    const timeout = AbortSignal.timeout(10_000);
+    const res = await fetch(`${api}${path}`, { ...init, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+    if (!res.ok) throw new HttpError(res.status, res.headers.get('Retry-After'));
+    return res.json();
+  }
+
+  function showUnavailable(target: HTMLElement) {
+    const call = document.createElement('a');
+    call.href = `tel:${form.dataset.phone}`;
+    call.textContent = form.dataset.phoneDisplay ?? '';
+    target.replaceChildren('Записването онлайн не работи в момента. Обади ни се: ', call);
+  }
+
+  // Option text comes from the API: `new Option` sets it as text, never as HTML.
+  function fill(select: HTMLSelectElement, items: { value: string; label: string }[]) {
+    const previous = select.value;
+    select.length = 1; // keep the placeholder
+    select.append(...items.map((i) => new Option(i.label, i.value)));
+    select.value = items.some((i) => i.value === previous) ? previous : '';
+  }
+
+  function fillMasters() {
+    const able = masters.filter((m) => m.service_ids.includes(serviceSelect.value));
+    fill(masterSelect, able.map((m) => ({ value: m.id, label: m.name })));
+  }
+
+  async function loadSlots() {
+    slotRequest?.abort();
+    const current = (slotRequest = new AbortController());
+    const query = new URLSearchParams({ service_id: serviceSelect.value, master_id: masterSelect.value, date: dateInput.value });
+
+    fill(slotSelect, []);
+    if (!serviceSelect.value || !masterSelect.value || !dateInput.value || dateInput.value < dateInput.min) {
+      slotHint.textContent = 'Избери услуга, майстор и ден, за да видиш свободните часове.';
+      return;
+    }
+
+    slotHint.textContent = 'Зареждаме свободните часове…';
+    try {
+      const { slots } = (await request(`/slots?${query}`, {}, current.signal)) as { slots: string[] };
+      if (current !== slotRequest) return;
+      fill(slotSelect, slots.map((s) => ({ value: s, label: time.format(new Date(s)) })));
+      slotHint.textContent = slots.length ? '' : 'Няма свободни часове за този ден. Опитай с друг.';
+    } catch {
+      if (current === slotRequest) showUnavailable(slotHint);
+    }
+  }
+
+  async function loadCatalog() {
+    status.textContent = 'Зареждаме услугите…';
+    try {
+      const [services, allMasters] = (await Promise.all([request('/services'), request('/masters')])) as [Service[], Master[]];
+      masters = allMasters;
+      // A service nobody performs cannot be booked.
+      const bookable = services.filter((s) => masters.some((m) => m.service_ids.includes(s.id)));
+      if (!bookable.length) throw new Error('no bookable services');
+      fill(serviceSelect, bookable.map((s) => ({ value: s.id, label: s.name })));
+      status.textContent = '';
+      button.disabled = false;
+      // The browser may have restored the day after a reload.
+      void loadSlots();
+    } catch {
+      showUnavailable(status);
+    }
+  }
+
+  async function book() {
+    const { date: _, ...body } = Object.fromEntries(new FormData(form));
     button.disabled = true;
     status.textContent = 'Изпращаме…';
     try {
-      if (endpoint) {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-      }
+      const booking = (await request('/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })) as { starts_at: string };
+      const start = new Date(booking.starts_at);
       form.reset();
-      status.textContent = 'Благодарим! Ще ти пишем, за да потвърдим часа.';
-    } catch {
-      const call = document.createElement('a');
-      call.href = `tel:${form.dataset.phone}`;
-      call.textContent = form.dataset.phoneDisplay ?? '';
-      status.replaceChildren('Нещо се обърка. Опитай пак или ни звънни: ', call);
+      fillMasters();
+      void loadSlots();
+      status.textContent = `Благодарим! Запазихме ти час на ${day.format(start)} в ${time.format(start)}. Ще ти се обадим, за да потвърдим.`;
+    } catch (error) {
+      const code = error instanceof HttpError ? error.status : 0;
+      if (code === 409) {
+        await loadSlots();
+        status.textContent = 'Този час току-що беше зает. Избери друг, данните ти са запазени.';
+      } else if (code === 429) {
+        const seconds = (error as HttpError).retryAfter;
+        status.textContent = `Твърде много опити. Опитай пак ${seconds ? `след ${seconds} сек.` : 'след малко.'}`;
+      } else if (code === 400) {
+        await loadSlots();
+        status.textContent = 'Заявката не беше приета. Провери името и телефона и избери час отново.';
+      } else {
+        showUnavailable(status);
+      }
     } finally {
       button.disabled = false;
     }
-  });
+  }
+
+  if (api) {
+    // en-CA formats as YYYY-MM-DD; the salon's today, not UTC's.
+    dateInput.min = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date());
+    for (const input of [serviceSelect, masterSelect, dateInput]) {
+      input.addEventListener('change', () => {
+        status.textContent = '';
+        if (input === serviceSelect) fillMasters();
+        void loadSlots();
+      });
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void book();
+    });
+    void loadCatalog();
+  }
 </script>
