@@ -34,6 +34,8 @@ npm run preview    # serve the build locally
 
 - `starts_at` is sent exactly as `/slots` returned it. Times and the earliest selectable day follow `Europe/Sofia`.
 - A taken slot (409) reloads the list and keeps what was typed; the rate limit (429) asks to try later; if the API is unreachable the form shows the phone number.
+- The free server sleeps when idle. Reads are repeated for up to two minutes while it wakes up, and the form says so; a booking is sent only once.
+- With an API the form says that the salon is fictional and asks for made-up details.
 - With `PUBLIC_API_URL` empty (the default) the form is disabled, says it is a demo and sends nothing.
 - The price list in the Services section is static (`src/data/services.ts`); the form's options come from the API.
 

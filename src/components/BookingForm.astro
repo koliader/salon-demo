@@ -11,11 +11,13 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
       <p>Остави име и телефон. Ще ти се обадим, за да потвърдим часа.</p>
     </div>
     <form id="booking" data-api={apiUrl} data-phone={phone.href} data-phone-display={phone.display}>
-      {!apiUrl && <p class="demo">Това е демо: записването не е свързано и заявката не се изпраща.</p>}
+      {apiUrl
+        ? <p class="demo">Това е демо, салонът е измислен. Моля, въведи измислени име и телефон, а не истинските си данни.</p>
+        : <p class="demo">Това е демо: записването не е свързано и заявката не се изпраща.</p>}
       <fieldset disabled={!apiUrl}>
-        <label>Име <input name="name" required minlength="2" maxlength="100" autocomplete="name" /></label>
+        <label>Име <input name="name" required minlength="2" maxlength="100" autocomplete="off" /></label>
         <label>Телефон
-          <input name="phone" type="tel" required maxlength="20" pattern="\+?(?:[ \(\)\-]*[0-9]){6,}[ \(\)\-]*" title="Поне 6 цифри, например +359 88 812 3456" autocomplete="tel" />
+          <input name="phone" type="tel" required maxlength="20" pattern="\+?(?:[ \(\)\-]*[0-9]){6,}[ \(\)\-]*" title="Поне 6 цифри, например +359 88 812 3456" autocomplete="off" />
         </label>
         <label>Услуга <select name="service_id" required><option value="">Избери услуга</option></select></label>
         <label>Майстор <select name="master_id" required><option value="">Избери майстор</option></select></label>
@@ -58,6 +60,11 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
   }
 
   const TIME_ZONE = 'Europe/Sofia';
+  // The free server sleeps when idle and takes about a minute to wake up.
+  const WAKE_TIMEOUT = 120_000;
+  const SLOW_AFTER = 4_000;
+  const RETRY_PAUSE = 3_000;
+  const WAKING = 'Сървърът се събужда. Това може да отнеме около минута, моля, изчакай…';
   const time = new Intl.DateTimeFormat('bg-BG', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
   const day = new Intl.DateTimeFormat('bg-BG', { timeZone: TIME_ZONE, day: 'numeric', month: 'long' });
 
@@ -76,13 +83,41 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
   let slotRequest: AbortController | undefined;
 
   async function request(path: string, init: RequestInit = {}, signal?: AbortSignal) {
-    const timeout = AbortSignal.timeout(10_000);
+    const timeout = AbortSignal.timeout(WAKE_TIMEOUT);
     const res = await fetch(`${api}${path}`, { ...init, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
     if (!res.ok) throw new HttpError(res.status, res.headers.get('Retry-After'));
     return res.json();
   }
 
-  function showUnavailable(target: HTMLElement) {
+  // For reads only: a booking must never be sent twice.
+  async function read(path: string, signal?: AbortSignal) {
+    const deadline = Date.now() + WAKE_TIMEOUT;
+    for (;;) {
+      try {
+        return await request(path, {}, signal);
+      } catch (error) {
+        const waking = !(error instanceof HttpError) || error.status >= 500;
+        if (!waking || signal?.aborted || Date.now() + RETRY_PAUSE > deadline) throw error;
+        await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE));
+      }
+    }
+  }
+
+  // Shows the text, and says that the server is waking up if the work is slow.
+  async function withProgress<T>(target: HTMLElement, text: string, work: Promise<T>) {
+    target.textContent = text;
+    const slow = setTimeout(() => {
+      if (target.textContent === text) target.textContent = WAKING;
+    }, SLOW_AFTER);
+    try {
+      return await work;
+    } finally {
+      clearTimeout(slow);
+    }
+  }
+
+  function showUnavailable(target: HTMLElement, cause: unknown) {
+    console.error('booking-api is unavailable:', cause);
     const call = document.createElement('a');
     call.href = `tel:${form.dataset.phone}`;
     call.textContent = form.dataset.phoneDisplay ?? '';
@@ -113,21 +148,20 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
       return;
     }
 
-    slotHint.textContent = 'Зареждаме свободните часове…';
     try {
-      const { slots } = (await request(`/slots?${query}`, {}, current.signal)) as { slots: string[] };
+      const { slots } = (await withProgress(slotHint, 'Зареждаме свободните часове…', read(`/slots?${query}`, current.signal))) as { slots: string[] };
       if (current !== slotRequest) return;
       fill(slotSelect, slots.map((s) => ({ value: s, label: time.format(new Date(s)) })));
       slotHint.textContent = slots.length ? '' : 'Няма свободни часове за този ден. Опитай с друг.';
-    } catch {
-      if (current === slotRequest) showUnavailable(slotHint);
+    } catch (error) {
+      if (current === slotRequest) showUnavailable(slotHint, error);
     }
   }
 
   async function loadCatalog() {
-    status.textContent = 'Зареждаме услугите…';
     try {
-      const [services, allMasters] = (await Promise.all([request('/services'), request('/masters')])) as [Service[], Master[]];
+      const catalog = Promise.all([read('/services'), read('/masters')]);
+      const [services, allMasters] = (await withProgress(status, 'Зареждаме услугите…', catalog)) as [Service[], Master[]];
       masters = allMasters;
       // A service nobody performs cannot be booked.
       const bookable = services.filter((s) => masters.some((m) => m.service_ids.includes(s.id)));
@@ -137,21 +171,20 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
       button.disabled = false;
       // The browser may have restored the day after a reload.
       void loadSlots();
-    } catch {
-      showUnavailable(status);
+    } catch (error) {
+      showUnavailable(status, error);
     }
   }
 
   async function book() {
     const { date: _, ...body } = Object.fromEntries(new FormData(form));
     button.disabled = true;
-    status.textContent = 'Изпращаме…';
     try {
-      const booking = (await request('/bookings', {
+      const booking = (await withProgress(status, 'Изпращаме…', request('/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      })) as { starts_at: string };
+      }))) as { starts_at: string };
       const start = new Date(booking.starts_at);
       form.reset();
       fillMasters();
@@ -169,7 +202,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
         await loadSlots();
         status.textContent = 'Заявката не беше приета. Провери името и телефона и избери час отново.';
       } else {
-        showUnavailable(status);
+        showUnavailable(status, error);
       }
     } finally {
       button.disabled = false;
